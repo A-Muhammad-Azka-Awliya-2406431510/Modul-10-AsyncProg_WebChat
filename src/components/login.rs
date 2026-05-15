@@ -3,13 +3,14 @@ use yew::functional::*;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-use crate::{avatar_url, Route, User, AVATAR_STYLES};
+use crate::{resolve_avatar_url, Route, User, AVATAR_STYLES, avatar_url};
 
 #[function_component(Login)]
 pub fn login() -> Html {
     let username = use_state(|| String::new());
     let user = use_context::<User>().expect("No context found.");
     let selected_avatar = use_state(|| user.avatar_style.borrow().clone());
+    let custom_avatar_url = use_state(|| user.avatar_custom_url.borrow().clone());
     
     let oninput = {
         let current_username = username.clone();
@@ -24,9 +25,19 @@ pub fn login() -> Html {
         let username = username.clone();
         let user = user.clone();
         let selected_avatar = selected_avatar.clone();
+        let custom_avatar_url = custom_avatar_url.clone();
         Callback::from(move |_| {
             *user.username.borrow_mut() = (*username).clone();
             *user.avatar_style.borrow_mut() = (*selected_avatar).clone();
+            *user.avatar_custom_url.borrow_mut() = (*custom_avatar_url).clone();
+        })
+    };
+
+    let on_avatar_url_input = {
+        let custom_avatar_url = custom_avatar_url.clone();
+        Callback::from(move |e: InputEvent| {
+            let input: HtmlInputElement = e.target_unchecked_into();
+            custom_avatar_url.set(input.value());
         })
     };
 
@@ -44,7 +55,7 @@ pub fn login() -> Html {
                         <div class="flex flex-col items-center w-full md:w-72">
                             <img
                                 class="w-36 h-36 rounded-full border-4 border-violet-200 bg-gray-50"
-                                src={avatar_url(selected_avatar.as_str(), preview_name)}
+                                src={resolve_avatar_url(selected_avatar.as_str(), custom_avatar_url.as_str(), preview_name)}
                                 alt="avatar preview"
                             />
                             <div class="mt-4 text-lg font-semibold text-gray-700">
@@ -107,6 +118,20 @@ pub fn login() -> Html {
                                                 }
                                             }).collect::<Html>()
                                         }
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-2">
+                                        {"Custom avatar URL"}
+                                    </label>
+                                    <input
+                                        value={(*custom_avatar_url).clone()}
+                                        oninput={on_avatar_url_input}
+                                        class="w-full rounded-xl p-4 border text-gray-800 border-gray-200 bg-white"
+                                        placeholder="https://example.com/avatar.png"
+                                    />
+                                    <div class="mt-2 text-xs text-gray-400">
+                                        {"Leave blank to use a generated avatar style."}
                                     </div>
                                 </div>
                                 <Link<Route> to={Route::Chat}>

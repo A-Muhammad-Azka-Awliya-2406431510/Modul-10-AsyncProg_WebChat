@@ -45,10 +45,19 @@ pub fn avatar_url(style: &str, seed: &str) -> String {
     format!("https://api.dicebear.com/9.x/{style}/svg?seed={seed}")
 }
 
+pub fn resolve_avatar_url(style: &str, custom_url: &str, seed: &str) -> String {
+    if custom_url.trim().is_empty() {
+        avatar_url(style, seed)
+    } else {
+        custom_url.trim().to_string()
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub struct UserInner {
     pub username: RefCell<String>,
     pub avatar_style: RefCell<String>,
+    pub avatar_custom_url: RefCell<String>,
 }
 
 fn switch(selected_route: &Route) -> Html {
@@ -65,6 +74,7 @@ fn main() -> Html {
         Rc::new(UserInner {
             username: RefCell::new("initial".into()),
             avatar_style: RefCell::new(AVATAR_STYLES[0].into()),
+            avatar_custom_url: RefCell::new(String::new()),
         })
     });
 
